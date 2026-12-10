@@ -1,8 +1,10 @@
 beamdump
 busid
+dBFS
 dbfs
 rustfmt
 usbip
 usbip-audio
 VB-CABLE
 vMix
+winget

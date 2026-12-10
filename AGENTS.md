@@ -38,19 +38,35 @@ audio driver such as VB-CABLE (2026-12-09).
   that uses it to detach only the ports it attached, never `--all`, and to
   use its own USB IDs. beamdump detaches its one port when it stops.
 - **The IDs:** VID 1209, whose PIDs `pid.codes` allocates, and PID 4244
-  (`BD`), requested there (Parker, 2026-12-09). The serial is fixed, so that Windows keeps
+  (`BD`), requested there in
+  <https://github.com/pidcodes/pidcodes.github.com/pull/1447> (Parker,
+  2026-12-09). The serial is fixed, so that Windows keeps
   one device's name and settings, and a program that chose it finds it again.
 
-## Not yet known
+## What the first attach found
 
-None of these were tried before the first attach.
+On Parker's machine on 2026-12-10, with usbip-win2 0.9.8.1:
 
-- Whether Windows makes the speaker its default playback device when it
-  first appears. If it does, everything else Parker plays goes silent too.
-- What usbip-win2 does with the attached device when beamdump is killed
-  without detaching it.
-- Whether usbip-win2's playback works for this device as it does for
-  usbip-audio's `uac2_probe` in its CI (`render-test`).
+- **Windows made the speaker its default playback device** as it appeared,
+  for both the console and communications roles, so everything else Parker
+  played went to it and was dropped (13 s of audio, at up to -0.1 dBFS).
+  When beamdump detached it, Windows went back to the device it had before.
+  beamdump leaves the defaults alone: whoever attaches it puts them back
+  afterward (Parker, 2026-12-10), as the interposer's measurements do. #1,
+  packaging beamdump for winget, asks again for a release that others
+  install.
+- **Playback works:** usbip-audio's `uac2_probe render-test --endpoint
+  beamdump` played 4.1 s of a 440 Hz tone to it, and the stop file detached
+  it and ended beamdump cleanly.
+- **Windows asks for string descriptor `0xEE`,** the Microsoft OS
+  descriptor, which the device doesn't have. usbip-audio refuses the request,
+  as a device without one should, and prints that it did to standard error.
+
+Still unknown:
+
+- What usbip-win2 does with the device when beamdump is killed without
+  detaching it.
+- Whether the speaker becomes the default again on later attaches.
 
 ## Layout
 

@@ -1,0 +1,26 @@
+[package]
+name = "beamdump"
+# No version until the first release, which is dated, year.month.day, as a
+# tool that only people and scripts run.
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "A playback device for Windows that plays nowhere"
+repository = "https://github.com/regulad/beamdump"
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+# The USB audio device, its USB/IP server, and attaching it through
+# usbip-win2's client: network-audio's (MIT), which isn't on crates.io, at
+# its newest commit, of 2026-11-07, which Koala pins too.
+usbip-audio = { git = "https://github.com/network-audio/usbip-audio", rev = "58032ab0664ffec1d0c178f40a3a69359c21f597", version = "0.1.0" }
+# usbip-audio's own, for stopping on Ctrl+C and running one at a time.
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_Console",
+    "Win32_System_Threading",
+] }
+
+[profile.release]
+debug = "line-tables-only"

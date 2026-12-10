@@ -43,7 +43,7 @@ audio driver such as VB-CABLE (2026-12-09).
   2026-12-09). The serial is fixed, so that Windows keeps
   one device's name and settings, and a program that chose it finds it again.
 
-## What the first attach found
+## What attaching it found
 
 On Parker's machine on 2026-12-10, with usbip-win2 0.9.8.1:
 
@@ -62,11 +62,16 @@ On Parker's machine on 2026-12-10, with usbip-win2 0.9.8.1:
   descriptor, which the device doesn't have. usbip-audio refuses the request,
   as a device without one should, and prints that it did to standard error.
 
-Still unknown:
+Two attaches in a row later that day, with the defaults put back after each:
 
-- What usbip-win2 does with the device when beamdump is killed without
-  detaching it.
-- Whether the speaker becomes the default again on later attaches.
+- **Windows moved the defaults again on the first,** all three roles,
+  console, multimedia and communications, and left them alone on the
+  second.
+- **Killed without detaching,** beamdump's speaker was gone within 2 s:
+  usbip-win2 dropped the device when its server went away, and `usbip port`
+  listed nothing.
+- **Only what was played to it arrived:** with the defaults back, beamdump
+  took a 4 s tone at -6.0 dBFS, the tone's own level, and nothing else.
 
 ## Layout
 

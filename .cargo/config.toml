@@ -1,4 +1,11 @@
 # x64 at the x86-64-v3 level (AGENTS.md, "Scope"). ARM64 takes the
 # toolchain's default.
+#
+# Both link the C runtime statically, so that the package needs no Visual C++
+# Redistributable: Koala's package checks for one instead, but fe-msi-kit's
+# check knows only x64's.
 [target.x86_64-pc-windows-msvc]
-rustflags = ["-C", "target-cpu=x86-64-v3"]
+rustflags = ["-C", "target-cpu=x86-64-v3", "-C", "target-feature=+crt-static"]
+
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

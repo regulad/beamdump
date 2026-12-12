@@ -1,26 +1,56 @@
-[package]
-name = "beamdump"
-# No version until the first release, which is dated, year.month.day, as a
-# tool that only people and scripts run.
+[workspace]
+resolver = "3"
+members = ["crates/beamdump", "crates/beamdump-msi"]
+
+[workspace.package]
+# beamdump's one version, which both crates carry: the release's date,
+# year.month.day, as 2026.12.11, and tagged v2026.12.11, as a program that
+# people and scripts run rather than one with an API. A later release of the
+# same day is 2026.12.11_1, which Cargo can't spell: here it's 2026.12.11+1,
+# the day's number as build metadata, as Koala's (beamdump's `version()`).
+# Its package records it as 26.12.1101, which Windows Installer takes
+# (beamdump-msi).
+version = "2026.12.11"
 edition = "2024"
 license = "AGPL-3.0-or-later"
-publish = false
-description = "A playback device for Windows that plays nowhere"
+authors = ["Parker Wahle <regulad@regulad.xyz>"]
 repository = "https://github.com/regulad/beamdump"
 
-[dependencies]
-clap = { version = "4.6.10", features = ["derive"] }
+[workspace.dependencies]
+# `string`, for a version Cargo can't spell (beamdump's `version()`).
+clap = { version = "4.6.10", features = ["derive", "string"] }
+# IPolicyConfig, the interface that sets Windows' default audio devices,
+# which Windows doesn't document (sidit77/com-policy-config, MIT): the
+# defaults are put back after the speaker appears (beamdump's `defaults`).
+com-policy-config = "0.6.0"
+# The Event Log, where the service logs (locryus/eventlog, MIT OR
+# Apache-2.0), as `log`'s backend. The package registers its source.
+eventlog = "0.4.0"
+# The package builder's machinery (GPL-2.0-only OR AGPL-3.0-or-later, taken
+# here under the AGPL), as Koala's, at a commit of its master: it has no
+# releases.
+fe-msi-kit = { git = "https://github.com/regulad/fe-msi-kit", rev = "65d54eef3c1d429c0ebe6ad27ec56183d026f199", version = "0.5.0" }
+log = "0.4.29"
+# Diagnostics, sent to Sentry with nothing identifying (PRIVACY.md): Parker's
+# sentry-util-rs (AGPL-3.0-or-later; its core GPL-2.0-only OR
+# AGPL-3.0-or-later, taken here under the AGPL), pinned to a commit.
+sentry-util = { git = "https://github.com/regulad/sentry-util-rs", rev = "f3cb0c0f7fab12677ea0bff22d5907acf5ba043b", version = "0.1.0" }
+sentry-util-core = { git = "https://github.com/regulad/sentry-util-rs", rev = "f3cb0c0f7fab12677ea0bff22d5907acf5ba043b", version = "0.1.0" }
 # The USB audio device, its USB/IP server, and attaching it through
 # usbip-win2's client: network-audio's (MIT), which isn't on crates.io, at
 # its newest commit, of 2026-11-07, which Koala pins too.
 usbip-audio = { git = "https://github.com/network-audio/usbip-audio", rev = "58032ab0664ffec1d0c178f40a3a69359c21f597", version = "0.1.0" }
-# usbip-audio's own, for stopping on Ctrl+C and running one at a time.
-windows-sys = { version = "0.59", features = [
-    "Win32_Foundation",
-    "Win32_Security",
-    "Win32_System_Console",
-    "Win32_System_Threading",
-] }
+# The audio endpoints, for the defaults: the windows-rs com-policy-config
+# takes.
+windows = "0.61.3"
+# The Windows service host, as Warlock's (MIT OR Apache-2.0), pinned exactly
+# as Warlock pins it.
+windows-service = "=0.8.1"
+# usbip-audio's own.
+windows-sys = "0.59"
 
+# Line tables in the release PDBs, which a tag's build uploads to Sentry, so
+# that a crash's frames name their files and lines. They don't change the
+# code.
 [profile.release]
 debug = "line-tables-only"

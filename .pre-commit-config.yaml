@@ -40,6 +40,32 @@ repos:
     hooks:
       - id: ltex-plus
       - id: codebook
+  # Dependencies: licenses the AGPLv3 can take, RustSec advisories, and
+  # sources (deny.toml), as fe-msi-kit's hooks check its own. Fetches the
+  # advisory database, so it needs the network. pre-commit builds cargo-deny
+  # at this rev in an environment of its own.
+  - repo: https://github.com/EmbarkStudios/cargo-deny
+    rev: ad2e4bfa0993badcdc05f40041a967f181494886  # frozen: 0.22.3
+    hooks:
+      - id: cargo-deny
+        types: [file]
+        files: '(^|/)Cargo\.(toml|lock)$|^deny\.toml$'
+  - repo: local
+    hooks:
+      # Formats in place (rustfmt.toml); a commit that needed it fails once,
+      # with the changes left to stage.
+      - id: cargo-fmt
+        name: cargo fmt
+        entry: cargo fmt
+        language: system
+        files: '\.rs$|(^|/)rustfmt\.toml$'
+        pass_filenames: false
+      - id: cargo-clippy
+        name: cargo clippy
+        entry: cargo clippy --all-targets -- -D warnings
+        language: system
+        files: '\.rs$|(^|/)Cargo\.(toml|lock)$'
+        pass_filenames: false
   # A TODO or FIXME names its GitHub issue, as TODO(#123). Markdown and this
   # file use the words without being sentinels.
   - repo: local

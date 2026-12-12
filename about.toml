@@ -1,0 +1,171 @@
+# cargo-about's configuration (https://github.com/EmbarkStudios/cargo-about):
+# the package's builder has cargo-about read the licenses of the crates
+# linked into beamdump.exe, for THIRD-PARTY-NOTICES.txt
+# (crates/beamdump-msi/src/notices.rs, through fe-msi-kit's `notices`), as
+# ChronoTV's does.
+
+# The licenses a crate may be taken under, most preferred first: where a crate
+# offers a choice, its notice is the first of these it offers. MIT comes
+# first, and Apache-2.0 after every other permissive license, since
+# cargo-about doesn't carry an Apache-2.0 crate's NOTICE file. The copyleft
+# licenses come last.
+accepted = [
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "BSL-1.0",
+    "Unlicense",
+    "CC0-1.0",
+    "Unicode-3.0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "MPL-2.0",
+    "AGPL-3.0-or-later",
+]
+# The packages are for Windows on x64 and ARM64 (AGENTS.md, "Scope").
+targets = ["x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"]
+# Only what's linked into beamdump.exe: not what builds it (built and git2,
+# for the release's name) or tests it.
+ignore-build-dependencies = true
+ignore-dev-dependencies = true
+# Crates that aren't published (`publish = false`) aren't third parties:
+# beamdump's own, whose license is LICENSE.md, and Parker's sentry-util-rs,
+# under the same license.
+private = { ignore = true }
+
+# Crates whose license files cargo-about 0.9.3 doesn't find, or doesn't take
+# for the license they are, so that it would write the SPDX list's text, which
+# names nobody, in their place (fe-msi-kit refuses that). Each names the
+# crate's own file, by the SHA-256 of its contents: PowerShell 7's
+# `Get-FileHash -Algorithm SHA256` of the file in Cargo's registry
+# (`$CARGO_HOME/registry/src/*/<crate>-<version>`). When a crate's file
+# changes, cargo-about drops the clarification and says so, and the hash is
+# taken again.
+
+# sync_wrapper's `LICENSE` is Apache-2.0's text, which cargo-about's scan
+# doesn't match, in 1.0.3 (2026-12-11).
+[sync_wrapper.clarify]
+license = "Apache-2.0"
+[[sync_wrapper.clarify.files]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+
+# Microsoft's windows-rs names its license files `license-mit` and
+# `license-apache-2.0`, in lowercase with a hyphen, which cargo-about's scan
+# doesn't take for license files (EmbarkStudios/cargo-about#330 and #206), as
+# ChronoTV's about.toml found. Every version of every one of these crates in
+# Cargo.lock has the same `license-mit` (2026-12-11).
+[windows.clarify]
+license = "MIT OR Apache-2.0"
+[[windows.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+[windows-collections.clarify]
+license = "MIT OR Apache-2.0"
+[[windows-collections.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+[windows-core.clarify]
+license = "MIT OR Apache-2.0"
+[[windows-core.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+[windows-future.clarify]
+license = "MIT OR Apache-2.0"
+[[windows-future.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+[windows-implement.clarify]
+license = "MIT OR Apache-2.0"
+[[windows-implement.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+[windows-interface.clarify]
+license = "MIT OR Apache-2.0"
+[[windows-interface.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+[windows-link.clarify]
+license = "MIT OR Apache-2.0"
+[[windows-link.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+[windows-numerics.clarify]
+license = "MIT OR Apache-2.0"
+[[windows-numerics.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+[windows-registry.clarify]
+license = "MIT OR Apache-2.0"
+[[windows-registry.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+[windows-result.clarify]
+license = "MIT OR Apache-2.0"
+[[windows-result.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+[windows-strings.clarify]
+license = "MIT OR Apache-2.0"
+[[windows-strings.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+[windows-sys.clarify]
+license = "MIT OR Apache-2.0"
+[[windows-sys.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+[windows-targets.clarify]
+license = "MIT OR Apache-2.0"
+[[windows-targets.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+[windows-threading.clarify]
+license = "MIT OR Apache-2.0"
+[[windows-threading.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+[windows_aarch64_msvc.clarify]
+license = "MIT OR Apache-2.0"
+[[windows_aarch64_msvc.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+[windows_x86_64_msvc.clarify]
+license = "MIT OR Apache-2.0"
+[[windows_x86_64_msvc.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"

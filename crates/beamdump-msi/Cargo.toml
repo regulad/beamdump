@@ -1,0 +1,12 @@
+[package]
+name = "beamdump-msi"
+description = "Builds beamdump's MSI with Windows' own Windows Installer API and makecab, no installer toolchain, on fe-msi-kit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+fe-msi-kit.workspace = true

@@ -1,10 +1,16 @@
 beamdump
 busid
-dBFS
+ChronoTV
 dbfs
+dBFS
+dsn
+fe-msi-kit
+LocalService
+mutex
 rustfmt
 usbip
 usbip-audio
 VB-CABLE
 vMix
+windows-rs
 winget

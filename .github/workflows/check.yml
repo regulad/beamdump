@@ -1,0 +1,137 @@
+# Checks every pull request and every push to master, as ChronoTV's and
+# Koala's check.yml do: the pre-commit hooks a commit runs
+# (.pre-commit-config.yaml), over the whole tree; the tests; and that
+# beamdump-msi packages what the release build makes, unsigned. Among the
+# hooks, cargo-deny holds the workspace's dependencies to the license zone
+# (deny.toml).
+#
+# On x64 and on ARM64, each on a runner of its own, as build.yml builds
+# them. The hooks read the source alone, so they run on x64 only.
+#
+# What the jobs download or build outside this repository is cached, and
+# only a push to master saves the caches: pull requests read them, and so do
+# build.yml's jobs, which never save.
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Hooks and tests
+            arch: x64
+            runner: windows-2025
+            # The cargo-about that beamdump-msi writes the third-party
+            # notices with (crates/beamdump-msi/src/notices.rs), as
+            # ChronoTV's check.yml pins it, each processor's own build:
+            # GitHub's digest of the asset for 0.9.3, read through its API
+            # on 2026-12-11. build.yml's Package job pins x64's.
+            about: cargo-about-0.9.3-x86_64-pc-windows-msvc
+            about-sha256: 9e2942533ef1c592c4a70bdb384cae1550a3f5fc9ae40379b6662e3d2f16fe02
+          - name: Tests on ARM64
+            arch: arm64
+            runner: windows-11-arm
+            about: cargo-about-0.9.3-aarch64-pc-windows-msvc
+            about-sha256: f05a79c38eeffa45098091f6325682ef0801a1078b4e706e024585fa2bfb641b
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    env:
+      PRE_COMMIT_VERSION: 4.7.0
+      ABOUT: ${{ matrix.about }}
+      ABOUT_SHA256: ${{ matrix.about-sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Restore cargo-about
+        id: about
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}\cargo-about
+          key: cargo-about-${{ env.ABOUT_SHA256 }}
+      # The hooks' environments, which pre-commit builds from the revisions
+      # .pre-commit-config.yaml pins, and pip's downloads of pre-commit and
+      # of the hooks' packages.
+      - name: Restore pre-commit
+        if: matrix.arch == 'x64'
+        id: pre-commit
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~\.cache\pre-commit
+            ~\AppData\Local\pip\Cache
+          key: pre-commit-${{ runner.os }}-${{ env.PRE_COMMIT_VERSION }}-${{ hashFiles('.pre-commit-config.yaml') }}
+      - name: Rust
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup component add rustfmt clippy
+      # Cargo's downloads and the dependencies' object files
+      # (Swatinem/rust-cache), under one key for each processor, which
+      # build.yml reads too (`shared-key`). The workspace's own crates aren't
+      # cached: a checkout makes their files newer than any cached build, so
+      # Cargo rebuilds them anyway, as Koala and Warlock found.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: beamdump-${{ matrix.arch }}
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+      - name: cargo-about
+        shell: pwsh
+        run: |
+          $tools = "$env:RUNNER_TEMP\cargo-about"
+          if (-not (Test-Path "$tools\$env:ABOUT\cargo-about.exe")) {
+            New-Item -ItemType Directory -Force $tools | Out-Null
+            $url = "https://github.com/EmbarkStudios/cargo-about/releases/download/0.9.3/$env:ABOUT.tar.gz"
+            $file = Join-Path $tools "$env:ABOUT.tar.gz"
+            Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $file
+            $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLower()
+            if ($hash -ne $env:ABOUT_SHA256) { throw "$url has SHA-256 $hash, not the pinned $env:ABOUT_SHA256" }
+            tar -xf $file -C $tools
+            Remove-Item $file
+          }
+          "$tools\$env:ABOUT" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+      - name: Save cargo-about
+        if: github.ref == 'refs/heads/master' && steps.about.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}\cargo-about
+          key: ${{ steps.about.outputs.cache-primary-key }}
+      - name: pre-commit
+        if: matrix.arch == 'x64'
+        run: python -m pip install "pre-commit==$env:PRE_COMMIT_VERSION"
+      # LTeX+ and Codebook run with the settings regulad/dotfiles installs,
+      # which CI doesn't have.
+      - name: Hooks
+        if: matrix.arch == 'x64'
+        env:
+          SKIP: ltex-plus,codebook
+        run: python -m pre_commit run --all-files --show-diff-on-failure
+      - name: Save pre-commit
+        if: matrix.arch == 'x64' && github.ref == 'refs/heads/master' && steps.pre-commit.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~\.cache\pre-commit
+            ~\AppData\Local\pip\Cache
+          key: ${{ steps.pre-commit.outputs.cache-primary-key }}
+      - name: Tests
+        run: cargo test --workspace --locked
+      # As build.yml packages it, but unsigned: the release build for this
+      # runner's processor, then its package.
+      - name: Package
+        run: cargo run --locked -p beamdump-msi

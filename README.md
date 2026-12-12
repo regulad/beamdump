@@ -58,6 +58,12 @@ identifies you or your computer. [PRIVACY.md](PRIVACY.md) says what's sent,
 and how to turn it off: set `DO_NOT_TRACK` to `1` as a system environment
 variable. A build of your own sends nothing.
 
+## LLM usage
+
+<!--AI_USAGE_DISCLOSED-->
+Anthropic's Claude Code using the model Claude Opus 5.5 was used to accelerate
+the iteration of this project.
+
 ## License
 
 beamdump is free software: you can redistribute it and/or modify it under the

@@ -19,9 +19,9 @@
 #
 # A tag is also published: winget's manifests are written for the two signed
 # packages, as one set (they depend on usbip-win2, which winget then installs
-# first), and a GitHub release carries the packages and the manifests, with
-# the annotated tag's message as its notes. Again the job that can write (the
-# release) builds nothing.
+# first), and a GitHub pre-release (Release, below, says why) carries the
+# packages and the manifests, with the annotated tag's message as its notes.
+# Again the job that can write (the release) builds nothing.
 #
 # A tag's build has the Sentry DSN built in (sentry-util's build script reads
 # GITHUB_REF_TYPE; crates/beamdump/src/diagnostics.rs), and its debug files
@@ -396,6 +396,9 @@ jobs:
         with:
           name: manifests
           path: assets
+      # As a pre-release: pid.codes hasn't granted the speaker's USB IDs,
+      # 1209/4244, and no release ships before it has, as Parker decided.
+      # TODO(#1): publish releases once it has.
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -403,7 +406,7 @@ jobs:
         run: |
           ls -l assets
           gh release create "$TAG" assets/*.msi assets/*.yaml \
-            --title "beamdump ${TAG#v}" --notes-from-tag --verify-tag
+            --title "beamdump ${TAG#v}" --notes-from-tag --verify-tag --prerelease
 
   # The release in Sentry, named as beamdump's diagnostics name it
   # (`beamdump@<version>`, sentry-util's BuildInfo::release), with the

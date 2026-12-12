@@ -160,7 +160,8 @@ comments and tests say what the package holds; in short:
   Artifact Signing, packages both on x64, and signs the packages: from the
   `release` environment for a tag, from `testing`, with a test certificate,
   otherwise. A tag's run also writes the winget manifests, publishes a
-  GitHub release of the packages and manifests, uploads the debug files to
+  GitHub pre-release of the packages and manifests (`build.yml` says why
+  it's a pre-release), uploads the debug files to
   Sentry, and makes the release there. Its header comment says why each job
   holds only what it does.
 - **The environments, their secrets, and the Sentry project** are homelab's

@@ -21,8 +21,8 @@ is installed.
 
 ## Install
 
-Install usbip-win2 first, then the package for your processor from the
-[latest release](https://github.com/regulad/beamdump/releases/latest):
+Install usbip-win2 first, then the package for your processor from
+[beamdump's releases](https://github.com/regulad/beamdump/releases):
 `beamdump-<version>-x64.msi` or `beamdump-<version>-arm64.msi`. Each release
 also carries winget's manifests for both.
 
